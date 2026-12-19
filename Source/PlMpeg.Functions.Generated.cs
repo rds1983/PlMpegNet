@@ -2521,7 +2521,7 @@ namespace PlMpegNet
 		public static int plm_audio_find_frame_sync(plm_audio_t self)
 		{
 			ulong i = 0;
-			for (i = (ulong)(self.buffer.bit_index >> 3); (i) < (self.buffer.length - 1); i++)
+			for (i = (ulong)(self.buffer.bit_index >> 3); (i + 1) < (self.buffer.length); i++)
 			{
 				if (((self.buffer.bytes[i]) == (0xFF)) && ((self.buffer.bytes[i + 1] & 0xFE) == (0xFC)))
 				{
@@ -2530,7 +2530,10 @@ namespace PlMpegNet
 				}
 			}
 
-			self.buffer.bit_index = (ulong)((i + 1) << 3);
+			// Never move past the end of the data. If the sync search starts at the end (trailing zero bytes
+			// were skipped), i + 1 is one byte past it, and plm_buffer_has() would then wrap around and
+			// report data that isn't there.
+			self.buffer.bit_index = (ulong)(Math.Min(i + 1, self.buffer.length) << 3);
 			return (int)(0);
 		}
 		public static int plm_audio_decode_header(plm_audio_t self)

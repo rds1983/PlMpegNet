@@ -3983,7 +3983,7 @@ plm_samples_t *plm_audio_decode(plm_audio_t *self) {
 
 int plm_audio_find_frame_sync(plm_audio_t *self) {
 	size_t i;
-	for (i = self->buffer->bit_index >> 3; i < self->buffer->length-1; i++) {
+	for (i = self->buffer->bit_index >> 3; i + 1 < self->buffer->length; i++) {
 		if (
 			self->buffer->bytes[i] == 0xFF &&
 			(self->buffer->bytes[i+1] & 0xFE) == 0xFC
@@ -3992,7 +3992,8 @@ int plm_audio_find_frame_sync(plm_audio_t *self) {
 			return TRUE;
 		}
 	}
-	self->buffer->bit_index = (i + 1) << 3;
+	// Never move past the end of the data; plm_buffer_has() would wrap around
+	self->buffer->bit_index = (i + 1 < self->buffer->length ? i + 1 : self->buffer->length) << 3;
 	return FALSE;
 }
 
