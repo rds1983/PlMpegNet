@@ -178,8 +178,40 @@ namespace PlMpegNet
 			return self.bit_index >> 3;
 		}
 
+		/// <summary>
+		/// Checks that dest can hold the converted frame, as the conversion writes through a pointer.
+		/// </summary>
+		private static void CheckDestination(plm_frame_t frame, byte[] dest, int stride, int bytesPerPixel)
+		{
+			if (frame == null)
+			{
+				throw new ArgumentNullException(nameof(frame));
+			}
+
+			if (dest == null)
+			{
+				throw new ArgumentNullException(nameof(dest));
+			}
+
+			// Pixels are converted in 2x2 blocks, so an odd last row or column is left out
+			long rowBytes = (frame.width & ~1u) * (long)bytesPerPixel;
+			long rows = frame.height & ~1u;
+
+			if (stride < rowBytes)
+			{
+				throw new ArgumentOutOfRangeException(nameof(stride), $"The stride must be at least {rowBytes} bytes for a frame {frame.width} pixels wide.");
+			}
+
+			if (rows > 0 && rowBytes > 0 && (rows - 1) * stride + rowBytes > dest.Length)
+			{
+				throw new ArgumentException($"The array is too small for a {frame.width}x{frame.height} frame with a stride of {stride}.", nameof(dest));
+			}
+		}
+
 		public static void plm_frame_to_rgb(plm_frame_t frame, byte[] dest, int stride)
 		{
+			CheckDestination(frame, dest, stride, 3);
+
 			fixed (byte* ptr = dest)
 			{
 				plm_frame_to_rgb(frame, ptr, stride);
@@ -188,6 +220,8 @@ namespace PlMpegNet
 
 		public static void plm_frame_to_bgr(plm_frame_t frame, byte[] dest, int stride)
 		{
+			CheckDestination(frame, dest, stride, 3);
+
 			fixed (byte* ptr = dest)
 			{
 				plm_frame_to_bgr(frame, ptr, stride);
@@ -196,6 +230,8 @@ namespace PlMpegNet
 
 		public static void plm_frame_to_rgba(plm_frame_t frame, byte[] dest, int stride)
 		{
+			CheckDestination(frame, dest, stride, 4);
+
 			fixed (byte* ptr = dest)
 			{
 				plm_frame_to_rgba(frame, ptr, stride);
@@ -204,6 +240,8 @@ namespace PlMpegNet
 
 		public static void plm_frame_to_bgra(plm_frame_t frame, byte[] dest, int stride)
 		{
+			CheckDestination(frame, dest, stride, 4);
+
 			fixed (byte* ptr = dest)
 			{
 				plm_frame_to_bgra(frame, ptr, stride);
@@ -212,6 +250,8 @@ namespace PlMpegNet
 
 		public static void plm_frame_to_argb(plm_frame_t frame, byte[] dest, int stride)
 		{
+			CheckDestination(frame, dest, stride, 4);
+
 			fixed (byte* ptr = dest)
 			{
 				plm_frame_to_argb(frame, ptr, stride);
@@ -220,6 +260,8 @@ namespace PlMpegNet
 
 		public static void plm_frame_to_abgr(plm_frame_t frame, byte[] dest, int stride)
 		{
+			CheckDestination(frame, dest, stride, 4);
+
 			fixed (byte* ptr = dest)
 			{
 				plm_frame_to_abgr(frame, ptr, stride);
