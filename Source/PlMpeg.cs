@@ -1,8 +1,7 @@
 ﻿using System;
 using System.IO;
-#if NETSTANDARD2_0
 using System.Runtime.InteropServices;
-#endif
+using Hebron.Runtime;
 
 namespace PlMpegNet
 {
@@ -129,12 +128,27 @@ namespace PlMpegNet
 
 		public static plm_t plm_create_with_bytes(byte[] data)
 		{
-			unsafe
+			if (data == null)
 			{
-				fixed (byte* ptr = data)
-				{
-					return plm_create_with_memory(ptr, (ulong)data.Length, 0);
-				}
+				throw new ArgumentNullException(nameof(data));
+			}
+
+			// The decoder keeps reading from this memory after this call returns, so it can't point
+			// into the managed array: the GC may move or free it. Give the decoder its own copy,
+			// which plm_destroy frees.
+			var bytes = (byte*)CRuntime.malloc((ulong)data.Length);
+
+			try
+			{
+				Marshal.Copy(data, 0, (IntPtr)bytes, data.Length);
+
+				return plm_create_with_memory(bytes, (ulong)data.Length, 1);
+			}
+			catch
+			{
+				// Nothing owns the copy yet if creating the decoder failed
+				CRuntime.free(bytes);
+				throw;
 			}
 		}
 
