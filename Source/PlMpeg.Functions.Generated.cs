@@ -699,7 +699,8 @@ namespace PlMpegNet
 
 					if ((force_intra) != 0)
 					{
-						for (ulong i = (ulong)(0); (i) < (packet.length - 6); i++)
+						// i + 6 < length rather than i < length - 6, which wraps around for packets under 6 bytes
+						for (ulong i = (ulong)(0); (i + 6) < (packet.length); i++)
 						{
 							if (((((packet.data[i]) == (0x00)) && ((packet.data[i + 1]) == (0x00))) && ((packet.data[i + 2]) == (0x01))) && ((packet.data[i + 3]) == (0x00)))
 							{

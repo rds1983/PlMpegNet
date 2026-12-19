@@ -2122,7 +2122,7 @@ plm_packet_t *plm_demux_seek(plm_demux_t *self, double seek_time, int type, int 
 			// later, when we know it's the last intra frame before desired
 			// seek time.
 			if (force_intra) {
-				for (size_t i = 0; i < packet->length - 6; i++) {
+				for (size_t i = 0; i + 6 < packet->length; i++) {
 					// Find the START_PICTURE code
 					if (
 						packet->data[i] == 0x00 &&
