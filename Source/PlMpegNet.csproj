@@ -3,12 +3,13 @@
         <Authors>PlMpegNetTeam</Authors>
         <Product>PlMpegNet</Product>
         <PackageId>PlMpegNet</PackageId>
-        <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+        <TargetFramework>net8.0</TargetFramework>
         <Description>C# Port of https://github.com/PlMpeg/PlMpeg</Description>
         <PackageLicenseUrl>Public Domain</PackageLicenseUrl>
         <PackageProjectUrl>https://github.com/rds1983/PlMpegNet</PackageProjectUrl>
-        <Version>0.5.3</Version>
+        <Version>0.5.4</Version>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)'=='Release'">
