@@ -129,6 +129,12 @@ namespace StbSharp.StbImage.Generator
 				{
 					"plm_buffer_read_vlc_uint",
 					"plm_buffer_tell",
+					"plm_frame_to_rgb",
+					"plm_frame_to_bgr",
+					"plm_frame_to_rgba",
+					"plm_frame_to_bgra",
+					"plm_frame_to_argb",
+					"plm_frame_to_abgr",
 				},
 				Classes = new string[]
 				{
